@@ -1,0 +1,27 @@
+
+C.1) ¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden todas las respuestas con
+;? ¿Y con prelacion_total(ci3661, ma1111)? Explica por qué, en términos del árbol de
+búsqueda, no solo qué observas.
+
+prelacion_total(ma1111, X) => Prolog genera una respuesta infinita, al pedir más respuestas con ;, 
+el motor sigue explorando el árbol en profundidad. Como ci4721 vuelve a llevar a ma1111, el árbol 
+de búsqueda se vuelve infinito por la rama derecha: ma1111 -> ci2525 ... -> ci4721 -> ma1111 ... y 
+así sucesivamente. Prolog irá bajando por esta rama infinita sin retroceder.
+
+prelacion_total(ci3661, ma1111) => Prolog se cuelga intentando encontrar una solucion debido a que
+no existe un camino directo hacia ma1111 y se sigue explorando la rama infinita causada por el ciclo.
+Como nunca se llega a una hoja en esa rama, el motor se queda atrapado buscando y nunca llega 
+a devolver false.
+
+C.2) ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total? ¿Y si inviertes
+el orden de los objetivos en la cláusula recursiva? Pruébalo y explícalo.
+
+Invertir las cláusulas no soluciona el problema del ciclo, solo cambia el orden en que se exploran 
+las ramas. Si ponemos la regla recursiva primero, Prolog intentará buscar por el camino largo antes 
+de los hechos directos, pero el ciclo infinito del grafo seguirá atrapándolo de igual manera.
+
+Por otro lado, Invertir los objetivos en la cláusula recursiva empeora el problema gravemente. 
+Al poner la meta recursiva primero, Prolog entra en una recursión por la izquierda (left recursion). 
+En lugar de consumir un hecho (prela) antes de llamarse a sí mismo, se llama a sí mismo inmediatamente 
+con variables libres, lo que hace que se cuelgue instantáneamente sin avanzar en la demostración, 
+incluso sin la presencia del ciclo.
