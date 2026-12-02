@@ -47,13 +47,41 @@ requisitos(ci2525, [ma1111]).
 % ------------------------------------------------- Problema 2
 
 % profesor_de(?Profesor, ?Estudiante)
+% Si el Profesor esta dando o dio alguna materia al Estudiante entonces es cierto.
+profesor_de(P, E) :- 
+    dicta(P, M), 
+    cursa(E, M).
 
 % aprobado(?Estudiante, ?Materia)
+% Si el Estudiante cursó la Materia y su nota es mayor o igual a 50 entonces es cierto.
+aprobado(E, M) :- 
+    cursa(E, M), 
+    nota(E, M, N), 
+    N >= 50.
 
 % aplazado(?Estudiante)
+% Si el Estudiante tiene una nota menor a 50 en alguna materia entonces es cierto.
+aplazado(E) :- 
+    cursa(E, M), 
+    nota(E, M, N), 
+    N < 50.
 
 % aprobo_todas(?Estudiante, +Materias)
+% Es cierto si el Estudiante aprobo todas las materias.
+aprobo_todas(_, []).
+aprobo_todas(E, [M | Ms]) :- 
+    aprobado(E, M), 
+    aprobo_todas(E, Ms).
 
 % puede_inscribir(?Estudiante, ?Materia)
+% Es cierto si la Materia tiene requisitos registrados y el Estudiante aprobó todos.
+puede_inscribir(E, M) :- 
+    requisitos(M, Ms), 
+    aprobo_todas(E, Ms).
 
 % companeros(?E1, ?E2)
+% Si E1 y E2 son estudiantes distintos que cursan o cursaron una misma materia entonces es cierto.
+companeros(E1, E2) :- 
+    cursa(E1, M), 
+    cursa(E2, M), 
+    E1 \== E2.

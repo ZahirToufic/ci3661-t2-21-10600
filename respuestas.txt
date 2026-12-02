@@ -1,6 +1,11 @@
+Uso de IA => --  La IA utilizada fue Deepseek principalmente para verificar la nomenclatura 
+y sintaxis del codigo de Prolog asi como para saber el correcto uso de los predicados.
 
-C.1) ¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden todas las respuestas con
-;? ¿Y con prelacion_total(ci3661, ma1111)? Explica por qué, en términos del árbol de
+Parte 1
+Problema 1
+
+1) ¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden todas las respuestas con
+;? ¿Y con prelacion_total(ci3661, ma1111)? Explica por qué, en términos del árbol de 
 búsqueda, no solo qué observas.
 
 prelacion_total(ma1111, X) => Prolog genera una respuesta infinita, al pedir más respuestas con ;, 
@@ -13,7 +18,7 @@ no existe un camino directo hacia ma1111 y se sigue explorando la rama infinita 
 Como nunca se llega a una hoja en esa rama, el motor se queda atrapado buscando y nunca llega 
 a devolver false.
 
-C.2) ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total? ¿Y si inviertes
+2) ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total? ¿Y si inviertes
 el orden de los objetivos en la cláusula recursiva? Pruébalo y explícalo.
 
 Invertir las cláusulas no soluciona el problema del ciclo, solo cambia el orden en que se exploran 
@@ -25,3 +30,31 @@ Al poner la meta recursiva primero, Prolog entra en una recursión por la izquie
 En lugar de consumir un hecho (prela) antes de llamarse a sí mismo, se llama a sí mismo inmediatamente 
 con variables libres, lo que hace que se cuelgue instantáneamente sin avanzar en la demostración, 
 incluso sin la presencia del ciclo.
+
+Problema 2
+
+1) ¿cuántas veces responde aplazado(kyoko) si pides más respuestas con ;? ¿Por qué? ¿Es un error? 
+
+Responde dos veces con true ya que Kyoko tiene dos notas menores a 50 (ma1111 con 35 y ci3725 con 48).
+Al pedir más respuestas con ;, Prolog hace backtracking, deshace la ligadura de la variable M y sigue 
+buscando en la base de conocimiento, encontrando la segunda materia aplazada.
+
+No es un error, es el comportamiento natural y esperado de Prolog (lectura procedural). Como el predicado 
+aplazado/1  no especifica qué materia aplazó, Prolog devuelve un éxito por cada materia que cumpla la 
+condición. 
+
+2) ¿Por qué companeros(madoka, homura) tiene éxito más de una vez? ¿Qué pasa si la condición E1 \== E2 
+va al principio de la regla en vez de al final?
+
+Porque Madoka y Homura cursaron juntas dos materias ci2613 y ci3661. Al pedir más respuestas con ;, 
+Prolog encuentra la primera materia en común, y luego en el backtracking encuentra la segunda. 
+
+Si la regla se escribe como companeros(E1, E2) :- E1 \== E2, cursa(E1, M), cursa(E2, M)., la consulta 
+companeros(X, Y) (donde X y Y no están ligadas) fallará inmediatamente. Esto se debe a que al evaluar 
+X \== Y con ambas variables libres, Prolog intenta unificarlas y como son idénticas, la comparación 
+\== da falso.
+
+Al poner E1 \== E2 al principio, el predicado solo sirve en modo (+,+) (para verificar si dos personas conocidas son compañeras). 
+Al ponerlo al final, el predicado funciona en todos los modos: primero busca las materias en común (ligando E1 y E2 a estudiantes reales) 
+y luego filtra los casos donde E1 y E2 son la misma persona, permitiendo consultas generativas como companeros(X, Y).
+
