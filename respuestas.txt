@@ -58,3 +58,118 @@ Al poner E1 \== E2 al principio, el predicado solo sirve en modo (+,+) (para ver
 Al ponerlo al final, el predicado funciona en todos los modos: primero busca las materias en común (ligando E1 y E2 a estudiantes reales) 
 y luego filtra los casos donde E1 y E2 son la misma persona, permitiendo consultas generativas como companeros(X, Y).
 
+Parte 2
+Problema 3
+
+D = [2, 1, 1, 0, 6, 0, 0]
+C = [2-1, 1-2, 0-1, 6-1, 0-2]
+
+comprimir(L, C)
+
+(+,+)
+
+comprimir([2, 1, 1, 0, 6, 0, 0], [2-1, 1-2, 0-1, 6-1, 0-2]).
+true .
+
+Funciona como un verificador. Recorre la lista y construye la compresión, y al final unifica 
+con la lista dada, devolviendo true si coinciden.
+
+(+,-)
+
+comprimir([2, 1, 1, 0, 6, 0, 0], C).
+C = [2-1, 1-2, 0-1, 6-1, 0-2]
+
+Es el modo principal y determinista. El predicado lee la lista y genera su única 
+compresión válida sin dejar puntos de elección pendientes.
+
+(-,+)
+
+comprimir(L, [2-1, 1-2, 0-1, 6-1, 0-2]).
+No termina (bucle infinito)
+
+Con L libre, contar/4 extiende indefinidamente la cola Xs con más 
+2s al intentar que N0 + 1 coincida con 1 sin un tope dado por L.
+
+(-,-)
+
+comprimir(L,C).
+L = C, C = [] ;
+L = [_A],
+C = [_A-1] ;
+L = [_A, _A],
+C = [_A-2] ;
+L = [_A, _A, _A],
+C = [_A-3] ;
+L = [_A, _A, _A, _A],
+C = [_A-4] ;
+L = [_A, _A, _A, _A, _A],
+C = [_A-5] ;
+L = [_A, _A, _A, _A, _A, _A],
+C = [_A-6]
+
+Como no hay nada instanciado, Prolog intenta generar todas las listas posibles y 
+sus compresiones. Se queda en un bucle infinito de generación.
+
+expandir(C, L)
+
+(+,+)
+
+expandir([2-1, 1-2, 0-1, 6-1, 0-2], [2, 1, 1, 0, 6, 0, 0]).
+true
+
+Funciona como verificador. Expande la lista de pares usando replicar y append, 
+y comprueba si el resultado unifica con la lista objetivo.
+
+(+,-)
+
+expandir([2-1, 1-2, 0-1, 6-1, 0-2], L).
+L = [2, 1, 1, 0, 6, 0, 0]
+
+Es el modo principal. Toma los pares instanciados, verifica que las cantidades 
+sean positivas y genera la lista expandida de forma determinista.
+
+(-,+)
+
+expandir(C, [2, 1, 1, 0, 6, 0, 0]).
+ERROR: Arguments are not sufficiently instantiated
+ERROR: In:
+ERROR:   [13] _17148>0
+ERROR:   [12] expandir([_17186-_17188|_17182],[2,1|...]) at C:/Users/zahir/Tarea2/listas.pl:34
+ERROR:   [11] toplevel_call(user:user: ...) at C:/Program Files/swipl/boot/toplevel.pl:1707
+
+Al venir C sin instanciar, X-N tiene N libre y la meta N > 0 se evalúa antes de que N obtenga un valor numérico.
+
+(-,-)
+
+expandir(C,L).
+C = L, L = [] ;
+ERROR: Arguments are not sufficiently instantiated
+ERROR: In:
+ERROR:   [13] _7794>0
+ERROR:   [12] expandir([_7832-_7834|_7828],_7822) at C:/Users/zahir/Tarea2/listas.pl:34
+ERROR:   [11] toplevel_call(user:user: ...) at C:/Program Files/swipl/boot/toplevel.pl:1707
+
+Encuentra la primera solución trivial (listas vacías), pero al pedir más respuestas con ;, intenta entrar en la cláusula 
+recursiva. De nuevo, la falta de instanciación de N en N > 0 detiene la ejecución de forma abrupta.
+
+¿se puede escribir un solo predicado que funcione bien en los
+modos (+,-) y (-,+)? ¿Qué habría que cambiar en el tuyo?
+
+Para que expandir/2 funcione en el modo (-,+) sin arrojar errores de instanciación, no se debe usar la comparación N > 0 de forma "ciega". 
+El problema es que en la cláusula expandir([X-N|Cs], L), N está libre. Una solución sería escribir un predicado auxiliar que, cuando la lista 
+de salida L esté instanciada, agrupe los elementos directamente comparando los elementos de la lista entre sí (usando \==), construyendo los 
+pares X-N sin hacer uso de la resta aritmética "is" ni de comparaciones como >. De esta forma, la generación de los pares se guía por la estructura 
+de la lista original, no por los límites de la aritmética.
+
+¿se puede escribir un solo predicado que funcione bien en los
+modos (+,-) y (-,+)? ¿Qué habría que cambiar en el tuyo?
+
+Sí, es posible escribir un solo predicado bidireccional que funcione correctamente tanto en (+,-) como en (-,+). 
+En mi implementación actual esto no ocurre porque comprimir/2 asume que la lista original está instanciada 
+(al venir libre en (-,+), contar/4 entra en recursión infinita añadiendo elementos iguales sin tope) y expandir/2 
+asume que la lista comprimida está instanciada (al venir libre en (-,+), evalúa N > 0 con N sin instanciar, lanzando un error). 
+Para que un único predicado funcione en ambos modos habría que: 
+(1) eliminar pruebas aritméticas como N > 0 o is sobre variables libres, relacionando la longitud de cada corrida con N de forma 
+que quede acotada por cualquiera de los dos argumentos que venga instanciado (por ejemplo, usando length/2 sobre la corrida y 
+append/3 para separar Corrida y Resto de L); y (2) exigir en cada paso que Resto sea [] o empiece por un elemento distinto 
+de X (X \== Y), garantizando que cada par X-N represente una corrida maximal en (+,-) y reconstruya la lista exacta en (-,+).
