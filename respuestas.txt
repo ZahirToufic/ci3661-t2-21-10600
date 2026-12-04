@@ -1,3 +1,6 @@
+Alumno: Zahir Saad
+USBID: 21-10600
+
 Uso de IA => --  La IA utilizada fue Deepseek principalmente para verificar la nomenclatura 
 y sintaxis del codigo de Prolog asi como para saber el correcto uso de los predicados.
 
